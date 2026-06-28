@@ -37,8 +37,10 @@ References were retrieved June 2026 from primary sources. **Per project workflow
 2. *InAs/InP quantum-dot C-band single-photon source integrated by micro-transfer printing* — coupon thickness (sub-µm to ~20 µm); stress-induced damage and coupon collapse on release. `arXiv:2411.16490`
 3. *Mixed-dimensional heterostructures by micro-transfer printing of InP thin films onto monolayer graphene and MoS₂* — the two routes meeting in one process. `doi:10.1007/s11664-025-11884-w`
 4. *Present and future of micro-transfer printing for heterogeneous photonic integrated circuits* — materials span (LiNbO₃, PZT, BTO, 2D materials, Ce:YIG, QD films); maturity gaps named as supply chain, integration yield, device reliability. `APL Photonics 9, 010901 (2024) · doi:10.1063/5.0181099`
+5. *Nanotechnologies — Classification framework for graphene-related 2D materials* — descriptors for sheet and particle forms; a materials-classification tier, not device integration. `ISO/TS 9651:2025 · iso.org/standard/84232`
+6. *Nanomanufacturing — sheet resistance of graphene-based films by terahertz time-domain spectroscopy* — non-contact electrical characterization on test films; not an optical or on-stack measurement. `IEC TS 62607-6-10:2021 · webstore.iec.ch/publication/28888`
 
-The **film-route failure modes** describe established transfer phenomenology and are stated without a single-source citation by design. The note in the page on **existing graphene materials standards** (bulk/particulate forms vs on-stack photonic-device integration) is carried from prior work and is flagged `verify` — re-confirm before reuse, since standards catalogs evolve.
+The **film-route failure modes** describe established transfer phenomenology and are stated without a single-source citation by design. References [1]–[4] were retrieved June 2026 from primary sources; standards [5]–[6] were verified against the ISO and IEC catalogues the same month. No claims remain flagged for verification.
 
 ## Contributing
 
