@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Verb, Two Operations — on "transfer" in photonic integration</title>
+<meta name="description" content="In photonic integration, 'transfer' names two distinct operations with different failure modes. Telling them apart changes what you measure — and how long loss-versus-length will hold as a metric.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EBEEF0;
+    --paper-raised:#F3F5F6;
+    --ink:#14181B;
+    --ink-soft:#454F56;
+    --hair:#C7D0D5;
+    --hair-soft:#D8DEE2;
+    /* the two operations, each a meaning the reader learns to see */
+    --device:#0B6E78;   /* coupon · device-level */
+    --material:#3B458F; /* film · materials-level */
+    --device-wash:rgba(11,110,120,0.08);
+    --material-wash:rgba(59,69,143,0.08);
+    --measure:680px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;color-scheme:light dark}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,sans-serif;
+    font-size:18px;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  .wrap{max-width:var(--measure);margin:0 auto;padding:0 24px}
+
+  /* ---- apparatus / labels ---- */
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;
+    font-size:12px;letter-spacing:0.14em;text-transform:uppercase;
+    color:var(--ink-soft);font-weight:500;
+  }
+  a{color:var(--device);text-underline-offset:3px;text-decoration-thickness:1px}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--device);outline-offset:3px;border-radius:2px}
+
+  /* ---- hero ---- */
+  header.hero{padding:72px 0 40px}
+  .hero .eyebrow{display:block;margin-bottom:26px}
+  h1{
+    font-family:"Spectral",Georgia,serif;
+    font-weight:600;
+    font-size:clamp(34px,7vw,58px);
+    line-height:1.04;
+    letter-spacing:-0.015em;
+    margin:0 0 20px;
+  }
+  h1 .v{font-style:italic;font-weight:500}
+  .dek{
+    font-family:"Spectral",Georgia,serif;
+    font-size:clamp(19px,2.6vw,23px);
+    line-height:1.5;color:var(--ink-soft);
+    max-width:34em;margin:0;
+  }
+
+  /* ---- the split: the signature element ---- */
+  .split{
+    display:grid;grid-template-columns:1fr 1px 1fr;
+    margin:52px 0 8px;
+    border-top:1px solid var(--hair);
+    border-bottom:1px solid var(--hair);
+  }
+  .rail{width:1px;background:var(--hair);align-self:stretch}
+  .op{padding:26px 22px 28px}
+  .op .tag{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;
+    letter-spacing:0.12em;text-transform:uppercase;font-weight:500;
+    display:flex;align-items:center;gap:9px;margin-bottom:14px;
+  }
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .op h2{
+    font-family:"Spectral",serif;font-weight:600;
+    font-size:25px;line-height:1.1;margin:0 0 6px;letter-spacing:-0.01em;
+  }
+  .op p{margin:0;font-size:15.5px;line-height:1.55;color:var(--ink-soft)}
+  .op svg{display:block;margin:18px 0 4px;width:100%;height:64px;overflow:visible}
+  .op.device .tag{color:var(--device)} .op.device .dot{background:var(--device)}
+  .op.material .tag{color:var(--material)} .op.material .dot{background:var(--material)}
+  .op.device svg{color:var(--device)}
+  .op.material svg{color:var(--material)}
+
+  /* ---- prose ---- */
+  main{padding:8px 0 0}
+  section{padding:34px 0}
+  .sec-no{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;
+    letter-spacing:0.12em;color:var(--ink-soft);font-weight:500;
+    display:block;margin-bottom:12px;
+  }
+  h3{
+    font-family:"Spectral",serif;font-weight:600;
+    font-size:clamp(23px,3.4vw,29px);line-height:1.14;
+    letter-spacing:-0.012em;margin:0 0 16px;
+  }
+  p{margin:0 0 18px}
+  p:last-child{margin-bottom:0}
+  strong{font-weight:600}
+  .term-d{color:var(--device);font-weight:600;white-space:nowrap}
+  .term-m{color:var(--material);font-weight:600;white-space:nowrap}
+  .lede{font-family:"Spectral",serif;font-size:20px;line-height:1.5}
+
+  /* failure-mode pair */
+  .modes{
+    display:grid;grid-template-columns:1fr 1fr;gap:0;
+    border:1px solid var(--hair);border-radius:3px;overflow:hidden;
+    margin:6px 0 24px;
+  }
+  .modes .cell{padding:20px 20px 22px}
+  .modes .cell + .cell{border-left:1px solid var(--hair)}
+  .modes .cap{
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;
+    letter-spacing:0.1em;text-transform:uppercase;font-weight:500;margin-bottom:10px;
+  }
+  .modes.device .cell:first-child{background:var(--device-wash)}
+  .modes.material .cell{background:var(--material-wash)}
+  .modes ul{margin:0;padding-left:18px}
+  .modes li{font-size:15px;line-height:1.5;margin-bottom:5px;color:var(--ink-soft)}
+  .modes .cap.d{color:var(--device)} .modes .cap.m{color:var(--material)}
+
+  .pull{
+    border-left:2px solid var(--device);
+    padding:4px 0 4px 22px;margin:26px 0;
+    font-family:"Spectral",serif;font-size:21px;line-height:1.45;font-style:italic;
+    color:var(--ink);
+  }
+
+  .ask{
+    background:var(--paper-raised);
+    border:1px solid var(--hair);border-radius:3px;
+    padding:28px 26px;margin:10px 0 0;
+  }
+  .ask .eyebrow{display:block;margin-bottom:12px}
+  .ask p{font-family:"Spectral",serif;font-size:21px;line-height:1.45;margin:0;color:var(--ink)}
+
+  hr.rule{border:0;border-top:1px solid var(--hair);margin:48px 0}
+
+  /* ---- references ---- */
+  .refs{padding:8px 0 0}
+  .refs h3{font-size:21px;margin-bottom:6px}
+  .refs .note{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.6;
+    color:var(--ink-soft);background:var(--device-wash);
+    border:1px solid var(--hair);border-left:2px solid var(--device);
+    border-radius:3px;padding:14px 16px;margin:14px 0 26px;
+  }
+  ol.cite{list-style:none;counter-reset:c;margin:0;padding:0}
+  ol.cite li{
+    counter-increment:c;position:relative;
+    padding:0 0 18px 40px;font-size:15px;line-height:1.5;
+  }
+  ol.cite li::before{
+    content:"["counter(c)"]";position:absolute;left:0;top:0;
+    font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--device);font-weight:500;
+  }
+  ol.cite .meta{color:var(--ink-soft);display:block;margin-top:2px;font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+  .flag{
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:0.06em;
+    color:var(--material);border:1px solid var(--material);border-radius:2px;
+    padding:1px 6px;margin-left:6px;white-space:nowrap;text-transform:uppercase;
+  }
+
+  /* ---- footer ---- */
+  footer{margin-top:54px;border-top:1px solid var(--hair);padding:30px 0 64px}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:18px 30px;justify-content:space-between;align-items:baseline}
+  footer p{font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.7;color:var(--ink-soft);margin:0;max-width:30em}
+  footer .lic strong{color:var(--ink);font-weight:500}
+
+  /* ---- dark mode: a darkened bench, the two tints brightened to hold their meaning ---- */
+  @media (prefers-color-scheme:dark){
+    :root{
+      --paper:#0F1519;
+      --paper-raised:#161E23;
+      --ink:#E6EBEE;
+      --ink-soft:#9CA8AF;
+      --hair:#28333A;
+      --hair-soft:#1F292F;
+      --device:#3CB7C2;
+      --material:#9AA0F2;
+      --device-wash:rgba(60,183,194,0.12);
+      --material-wash:rgba(154,160,242,0.12);
+    }
+  }
+
+  /* ---- print / PDF: force light, drop motion ---- */
+  @media print{
+    :root{
+      --paper:#fff;--paper-raised:#fff;--ink:#000;--ink-soft:#333;
+      --hair:#bbb;--hair-soft:#ccc;
+      --device:#066;--material:#339;
+      --device-wash:#f1f5f5;--material-wash:#f2f3fb;
+    }
+    html.js .reveal{opacity:1 !important;transform:none !important}
+    .rail{animation:none}
+    header.hero{padding-top:8px}
+    .ask,.modes,.refs .note{break-inside:avoid}
+    a{color:#000;text-decoration:underline}
+  }
+
+  /* ---- load reveal (disciplined) ---- */
+  @media (prefers-reduced-motion:no-preference){
+    html.js .reveal{opacity:0;transform:translateY(8px);transition:opacity .7s ease,transform .7s ease}
+    html.js .reveal.in{opacity:1;transform:none}
+    .rail{transform-origin:top;animation:draw 0.9s ease both}
+    @keyframes draw{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  }
+
+  @media (max-width:620px){
+    body{font-size:17px}
+    header.hero{padding:48px 0 28px}
+    .split{grid-template-columns:1fr;border-bottom:none}
+    .rail{display:none}
+    .op{border-bottom:1px solid var(--hair);padding:24px 4px 26px}
+    .op:last-child{border-bottom:none}
+    .modes{grid-template-columns:1fr}
+    .modes .cell + .cell{border-left:none;border-top:1px solid var(--hair)}
+    footer .wrap{flex-direction:column;gap:14px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <span class="eyebrow">A note on integration vocabulary · Solbakken Research Initiative</span>
+    <h1>Same verb,<br>two operations</h1>
+    <p class="dek">In photonic integration, <span class="v">transfer</span> has come to name two different things. Telling them apart changes what you measure — and how long the metric we lean on will hold.</p>
+
+    <div class="split" role="group" aria-label="The two operations named by 'transfer'">
+      <div class="op device">
+        <span class="tag"><span class="dot" aria-hidden="true"></span>Coupon · device-level</span>
+        <svg viewBox="0 0 200 64" aria-hidden="true">
+          <rect x="64" y="2" width="72" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="86" y="22" width="28" height="11" rx="1.5" fill="currentColor"/>
+          <path d="M100 17 V21 M96 20 l4 3 4-3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+          <line x1="14" y1="52" x2="186" y2="52" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="86" y1="52" x2="114" y2="52" stroke="currentColor" stroke-width="4"/>
+        </svg>
+        <h2>A finished device, lifted&nbsp;and placed.</h2>
+        <p>Micro-transfer-printing. A pre-fabricated coupon is picked up by a stamp and set onto a low-loss waveguide.</p>
+      </div>
+      <div class="rail" aria-hidden="true"></div>
+      <div class="op material">
+        <span class="tag"><span class="dot" aria-hidden="true"></span>Film · materials-level</span>
+        <svg viewBox="0 0 200 64" aria-hidden="true">
+          <path d="M16 18 q24 -10 46 0 q24 10 46 0 q24 -10 46 0 q14 6 24 2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="14" y1="50" x2="186" y2="50" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M70 33 l5 8 M120 31 l-4 9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.85"/>
+        </svg>
+        <h2>An atomically-thin sheet, laid onto a surface.</h2>
+        <p>Two-dimensional material transfer — graphene, a monolayer — draped over an oxide and bonded.</p>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="wrap">
+
+  <section class="reveal">
+    <span class="sec-no">01 — The distinction</span>
+    <h3>One word is carrying two diagnoses</h3>
+    <p class="lede">Both operations are routinely called <em>transfer</em>. They are not variants of one technique. They sit at different layers of the stack, and when something underperforms, the word points at two unrelated causes.</p>
+    <p>The <span class="term-d">coupon</span> route moves a discrete object. A device membrane — anywhere from sub-micron to roughly twenty microns thick — is released from its source wafer, picked up with a soft stamp, and placed.<a href="#r1">[1]</a><a href="#r2">[2]</a> The <span class="term-m">film</span> route moves a continuous sheet one atom thick. Nothing about the second is a smaller version of the first; the mechanics, the yield story, and the way you'd check quality are all different — and one of those checks, as the later sections get to, is quietly on the clock.</p>
+
+    <div class="modes device" aria-label="Coupon failure modes versus film failure modes">
+      <div class="cell">
+        <div class="cap d">When the coupon fails</div>
+        <ul>
+          <li>Release stress in the freed membrane</li>
+          <li>Coupon collapse during pick-up</li>
+          <li>Alignment error on placement</li>
+        </ul>
+      </div>
+      <div class="cell" style="background:var(--material-wash)">
+        <div class="cap m">When the film fails</div>
+        <ul>
+          <li>Wrinkles and tears in the sheet</li>
+          <li>Polymer residue at the interface</li>
+          <li>A doping shift from the substrate</li>
+        </ul>
+      </div>
+    </div>
+
+    <p style="font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:1.55;color:var(--ink-soft);margin:2px 0 22px">The film column lists the failure patterns that recur across the 2D-materials transfer literature — not one experiment's result, but the shape of the problem.</p>
+
+    <p>So when a heterogeneously-integrated device comes back "transfer-limited," you can't yet tell which failure you're looking at — and a mechanical fix and a film-quality fix have almost nothing in common. The word should make you ask <em>which transfer</em>; usually it doesn't.</p>
+    <p>The confusion is easy to fall into precisely because the toolset overlaps. Stamp-based printing has been demonstrated across III–V devices, silicon, dielectrics — and graphene.<a href="#r4">[4]</a> It has even been used to place III–V coupons directly <em>onto</em> a graphene monolayer.<a href="#r3">[3]</a> The same stamp touches both worlds, which is exactly why the single word travels so quietly between them.</p>
+  </section>
+
+  <section class="reveal">
+    <span class="sec-no">02 — The shared metric</span>
+    <h3>The film route still leans on a familiar metric</h3>
+    <p>Because the two operations differ physically, they differ in what counts as proof that a transfer worked. On the <span class="term-m">film</span> side, that proof still comes down to one familiar number, arrived at the classic way: fabricate test structures of varying length, measure insertion loss, and regress loss against length. The cut-back method is dependable, well-understood, and destructive — you consume the structures you measure.</p>
+    <p class="pull">It works beautifully in a research line. The question is whether it works as a <em>process-control</em> metric.</p>
+    <p>In a lab, cutting up coupons to certify a film is a fair trade. On a pilot line aiming at volume, per-wafer destructive sampling stops being a measurement and starts being a yield tax. That is the seam worth watching — not because the method is wrong, but because the context around it is changing.</p>
+  </section>
+
+  <section class="reveal">
+    <span class="sec-no">03 — The scaling question</span>
+    <h3>Where does loss-versus-length stop scaling?</h3>
+    <p>The heterogeneous-integration apparatus is moving from research demonstrators toward industrial pilot lines. The named obstacles in that move are supply chain, integration yield, and reliability of the finished devices.<a href="#r4">[4]</a> Each of those is a statement about <em>volume</em> and <em>repeatability</em> — the regime where a destructive, sampled metric is least comfortable.</p>
+    <p>The orders of magnitude are worth picturing, even loosely. A research line might certify a film on a handful of cut-back structures; a pilot line is asked to vouch for hundreds of devices a wafer, several wafers a week. The same destructive check behaves very differently across those two regimes — and the gap between them is where the question lives.</p>
+    <p>The honest version of the question isn't "is the cut-back method valid." It plainly is. It's narrower: at what production volume does a destructive loss-versus-length sample stop being an economically representative sample of the film you actually shipped — and does the field then want a non-destructive, on-stack measure taken <em>before</em> the material goes into the device, rather than after?</p>
+  </section>
+
+  <section class="reveal">
+    <span class="sec-no">04 — Latent, not acute</span>
+    <h3>A gap worth naming before it's urgent</h3>
+    <p>This is not a standard anyone needs tomorrow. The groups doing this work have methods that serve them, and "premature" is a fair word for any push to formalize now. Existing materials standards for graphene address bulk and particulate forms, not on-stack photonic-device integration<span class="flag">verify</span> — so the absence isn't an oversight; the relevant tier simply hasn't been written, because nothing yet forces it.</p>
+    <p>What seems worth doing is naming the gap while it's still latent — describing the conditions under which it would become acute — so that if pilot-line volume does break the destructive-sampling habit, the conversation about what replaces it has already started. That's the whole claim. Not a proposal. A marker.</p>
+
+    <div class="ask">
+      <span class="eyebrow">The open question</span>
+      <p>At what volume does loss-versus-length stop scaling for you as a quality metric — and what would you reach for instead?</p>
+      <p style="font-size:18px;color:var(--ink-soft);margin-top:14px">And the version that outlives this corner of the field: when does a characterization method stop measuring a material and start measuring a manufacturing strategy?</p>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <section class="refs reveal" aria-label="References">
+    <h3>What this rests on</h3>
+    <p class="note">Pre-deployment rule: resolve every DOI before publishing. Items [1]–[4] were retrieved June 2026 from primary sources. Claims marked <span class="flag" style="margin:0">verify</span> in the text are carried from prior work and were <em>not</em> re-confirmed in this draft. Failure-mode lists for the film route describe established transfer phenomenology and are stated without a single-source citation by design.</p>
+    <ol class="cite">
+      <li id="r1">Centimetre-scale micro-transfer printing for heterogeneous integration of thin-film lithium niobate with silicon photonics — process flow: PDMS stamp pick-up by fast retraction, transfer by slow retraction, sacrificial-oxide undercut to suspend coupons.
+        <span class="meta">arXiv:2412.15157</span>
+      </li>
+      <li id="r2">InAs/InP quantum-dot C-band single-photon source integrated by micro-transfer printing — coupon thickness from sub-micron to ~20 µm; risk of stress-induced damage and coupon collapse on release.
+        <span class="meta">arXiv:2411.16490</span>
+      </li>
+      <li id="r3">Mixed-dimensional heterostructures by micro-transfer printing of InP thin films onto monolayer graphene and MoS₂ — device coupons placed onto a 2D layer; the two routes meeting in one process.
+        <span class="meta">J. Electron. Mater. (2025) · doi:10.1007/s11664-025-11884-w</span>
+      </li>
+      <li id="r4">Present and future of micro-transfer printing for heterogeneous photonic integrated circuits — materials span (LiNbO₃, PZT, BTO, 2D materials, Ce:YIG, quantum-dot films); maturity gaps named as supply chain, integration yield, device reliability.
+        <span class="meta">APL Photonics 9, 010901 (2024) · doi:10.1063/5.0181099</span>
+      </li>
+    </ol>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="lic"><strong>Same Verb, Two Operations.</strong><br>Solbakken Research Initiative · June 2026.<br>Dedicated to the public domain under CC0&nbsp;1.0 — no rights reserved.</p>
+    <p>A field note, not a proposal. Corrections and counter-evidence welcome — especially on where destructive sampling does or doesn't break at volume.</p>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.documentElement.classList.add('js');
+    var els = document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){ if(en.isIntersecting){en.target.classList.add('in'); io.unobserve(en.target);} });
+    },{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+</body>
+</html>
